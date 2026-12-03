@@ -307,7 +307,11 @@ const LandingPage: React.FC = () => {
       <div className="relative isolate overflow-hidden">
         <div
           data-aifx="dot-grid-wave"
-          className="absolute inset-0 -z-10 pointer-events-none"
+          data-aifx-bg="#000000"
+          data-aifx-bg-alpha="0"
+          data-aifx-colors="#1565c0,#38bdf8"
+          data-aifx-dot-size="0.38"
+          className="absolute inset-0 -z-10 pointer-events opacity-45"
           aria-hidden="true"
         />
         <header className="text-center pt-7 px-4 pb-2">
