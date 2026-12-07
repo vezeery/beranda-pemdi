@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import logo from "./assets/kkp.png";
 import tte from "./assets/tte.png";
 import spbe from "./assets/spbe.png";
@@ -9,6 +9,9 @@ import logoTte from "./assets/logo-tte.png";
 import logoSpbe from "./assets/logo-spbe.png";
 import logoSima from "./assets/logo-sima.png";
 import logoPemdi from "./assets/logo-pemdi.png";
+import jdih from "./assets/logo_jdih_kkp.png";
+import archivelago from "./assets/archivelago.png";
+import portalinformasi from "./assets/portal_informasi.png"
 import 'animate.css';
 
 const ORG = {
@@ -32,7 +35,10 @@ type IconName =
   | "pemdi"
   | "building"
   | "dashboard"
-  | "network";
+  | "network"
+  | "jdih"
+  | "archivelago"
+  | "portalinformasi";
 
 interface Service {
   id: string;
@@ -51,7 +57,7 @@ const SERVICES: Service[] = [
     short: "Layanan digital publik",
     long: "Akses informasi dan layanan pemerintahan digital secara lebih mudah dan terarah.",
     icon: "pemdi",
-    href: "#",
+    href: "https://192.168.12.30/",
     external: true,
   },
   {
@@ -60,7 +66,7 @@ const SERVICES: Service[] = [
     short: "Pengelolaan aplikasi secara terpusat",
     long: "Kelola data dan aplikasi secara terpusat untuk mendukung pekerjaan yang lebih efisien.",
     icon: "sima",
-    href: "#",
+    href: "https://192.168.12.30/sima/",
     external: true,
   },
   {
@@ -69,7 +75,7 @@ const SERVICES: Service[] = [
     short: "Pengaduan dan bantuan",
     long: "Sampaikan kendala dan dapatkan bantuan untuk proses yang lebih lancar.",
     icon: "spbe",
-    href: "#",
+    href: "https://192.168.12.30/spbe/",
     external: true,
   },
   {
@@ -78,7 +84,7 @@ const SERVICES: Service[] = [
     short: "Tata kelola layanan terintegrasi",
     long: "Integrasikan layanan dan proses pemerintahan untuk tata kelola yang efektif, aman, dan terpadu.",
     icon: "tte",
-    href: "#",
+    href: "https://192.168.12.30/ttde/",
   },
   {
     id: "layanan-5",
@@ -90,27 +96,27 @@ const SERVICES: Service[] = [
   },
   {
     id: "layanan-6",
-    title: "Layanan 6",
-    short: "Perpustakaan digital",
-    long: "Telusuri koleksi dan referensi melalui perpustakaan digital instansi.",
-    icon: "library",
-    href: "#",
+    title: "JDIH",
+    short: "Informasi hukum",
+    long: "Akses dokumen dan informasi hukum di bidang kelautan dan perikanan.",
+    icon: "jdih",
+    href: "https://jdih.kkp.go.id/",
   },
   {
     id: "layanan-7",
-    title: "Layanan 7",
-    short: "Integrasi data sektoral",
-    long: "Hubungkan dan kelola pertukaran data antarunit secara terstandar dan akurat.",
-    icon: "network",
-    href: "#",
+    title: "ARCHIVELAGO",
+    short: "Perpustakaan kelautan dan perikanan",
+    long: "Repositori digital yang berisi koleksi sumber daya informasi kelautan dan perikanan.",
+    icon: "archivelago",
+    href: "https://perpustakaan.kkp.go.id/knowledgerepository/",
   },
   {
     id: "layanan-8",
-    title: "Layanan 8",
-    short: "Pemantauan kinerja digital",
-    long: "Pantau capaian layanan, ketersediaan sistem, dan indikator kinerja secara real-time.",
-    icon: "dashboard",
-    href: "#",
+    title: "Portal Informasi",
+    short: "Pusat akses resmi data, dokumen, dan informasi",
+    long: "Pusat akses resmi data, dokumen, dan informasi publik Kementerian Kelautan dan Perikanan",
+    icon: "portalinformasi",
+    href: "https://portal-informasi.kkp.go.id/",
   },
   {
     id: "layanan-9",
@@ -143,10 +149,10 @@ const IMPACTS = [
 ];
 
 const SOCIALS = [
-  { label: "Instagram", handle: "@akun_instansi", href: "#", icon: "instagram" },
-  { label: "Facebook", handle: "Nama Instansi", href: "#", icon: "facebook" },
-  { label: "YouTube", handle: "Nama Instansi", href: "#", icon: "youtube" },
-  { label: "TikTok", handle: "@akun_instansi", href: "#", icon: "tiktok" },
+  { href: "https://www.instagram.com/kkpgoid?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==", icon: "instagram" },
+  { href: "https://www.facebook.com/KementerianKelautandanPerikananRI/?locale=id_ID", icon: "facebook" },
+  { href: "https://www.youtube.com/c/KementerianKelautandanPerikanan", icon: "youtube" },
+  { href: "https://www.tiktok.com/@kkpgoid?_t=8mI2UaP2hN7&_r=1", icon: "tiktok" },
 ];
 
 const INFO_LINKS = [
@@ -172,6 +178,9 @@ const EXPLORE_IMAGES: Partial<Record<IconName, string>> = {
   spbe: logoSpbe,
   sima: logoSima,
   pemdi: logoPemdi,
+  jdih: jdih,
+  archivelago: archivelago,
+  portalinformasi: portalinformasi
 };
 
 const Illustration: React.FC<{
@@ -293,6 +302,175 @@ const SocialIcon: React.FC<{ name: string }> = ({ name }) => {
   }
 };
 
+const DotGridWave: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = 0;
+    let isVisible = true;
+    const startTime = performance.now();
+
+    let targetX = -9999;
+    let targetY = -9999;
+    let smoothX = -9999;
+    let smoothY = -9999;
+    let lastMoveTime = -1e9;
+    let mouseActivity = 0;
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      width = parent.clientWidth;
+      height = parent.clientHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      if (smoothX < -5000) {
+        smoothX = targetX;
+        smoothY = targetY;
+      }
+      lastMoveTime = performance.now();
+    };
+
+    const renderFrame = (now: number) => {
+      const t = (now - startTime) / 1000;
+      const isActive = now - lastMoveTime < 2500 ? 1 : 0;
+      mouseActivity += (isActive - mouseActivity) * 0.05;
+      if (targetX > -5000) {
+        smoothX += (targetX - smoothX) * 0.08;
+        smoothY += (targetY - smoothY) * 0.08;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      const spacing = 26;
+      const cols = Math.ceil(width / spacing) + 1;
+      const rows = Math.ceil(height / spacing) + 1;
+      const offsetX = (width - (cols - 1) * spacing) / 2;
+      const offsetY = (height - (rows - 1) * spacing) / 2;
+
+      const angleRad = (35 * Math.PI) / 180;
+      const dirX = Math.cos(angleRad);
+      const dirY = Math.sin(angleRad);
+      const norm = Math.max(height, 1);
+
+      for (let row = 0; row < rows; row++) {
+        const y = offsetY + row * spacing;
+        for (let col = 0; col < cols; col++) {
+          const x = offsetX + col * spacing;
+          const proj = (x * dirX + y * dirY) / norm;
+          const rawWave = 0.5 + 0.5 * Math.sin(proj * 7.5 - t * 1.1);
+          const wave = Math.pow(rawWave, 1.8);
+
+          let lift = 0;
+          let lens = 0;
+          if (mouseActivity > 0.005 && smoothX > -5000) {
+            const dx = (x - smoothX) / norm;
+            const dy = (y - smoothY) / norm;
+            const dist = Math.hypot(dx, dy);
+            lens = Math.exp(-dist * dist * 16) * mouseActivity;
+            const ripple =
+              (0.5 + 0.5 * Math.sin(dist * 26 - t * 5)) *
+              Math.exp(-dist * 4.5) *
+              mouseActivity *
+              0.3;
+            lift = Math.min(lens + ripple, 1);
+          }
+
+          const radius = (1.3 + 2.1 * wave) * (1 + 0.75 * lens + 0.2 * lift);
+          const alpha = Math.min(0.14 + 0.38 * wave + 0.4 * lift, 0.85);
+
+          const mix = Math.min(wave + lift * 0.5, 1);
+          const r = Math.round(21 + (56 - 21) * mix);
+          const g = Math.round(101 + (189 - 101) * mix);
+          const b = Math.round(192 + (248 - 192) * mix);
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    const tick = (now: number) => {
+      renderFrame(now);
+      if (!prefersReducedMotion && isVisible) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    resize();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(() => {
+          resize();
+          if (prefersReducedMotion) renderFrame(performance.now());
+        })
+        : null;
+    if (resizeObserver && canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
+
+    const intersectionObserver =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver((entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting);
+          if (visible && !isVisible) {
+            isVisible = true;
+            if (!prefersReducedMotion) rafId = requestAnimationFrame(tick);
+          } else if (!visible && isVisible) {
+            isVisible = false;
+            cancelAnimationFrame(rafId);
+          }
+        })
+        : null;
+    intersectionObserver?.observe(canvas);
+
+    if (prefersReducedMotion) {
+      renderFrame(performance.now());
+    } else {
+      rafId = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onPointerMove);
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 -z-10 w-full h-full pointer-events-none"
+    />
+  );
+};
+
 /* ------------------------------------------------------------------ */
 /*  PAGE                                                               */
 /* ------------------------------------------------------------------ */
@@ -305,15 +483,7 @@ const LandingPage: React.FC = () => {
     <div className="font-sans text-ink bg-white m-0">
       {/* HERO */}
       <div className="relative isolate overflow-hidden">
-        <div
-          data-aifx="dot-grid-wave"
-          data-aifx-bg="#000000"
-          data-aifx-bg-alpha="0"
-          data-aifx-colors="#1565c0,#38bdf8"
-          data-aifx-dot-size="0.38"
-          className="absolute inset-0 -z-10 pointer-events opacity-45"
-          aria-hidden="true"
-        />
+        <DotGridWave />
         <header className="text-center pt-7 px-4 pb-2">
           <div
             className="w-28 h-28 mx-auto mb-3 rounded-full grid place-items-center bg-white overflow-hidden"
@@ -397,7 +567,7 @@ const LandingPage: React.FC = () => {
                     className="inline-flex items-center gap-1.5 font-display text-[15px] font-semibold text-link hover:underline"
                     {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >
-                    {s.external ? "Buka aplikasi" : "Pelajari layanan"}
+                    {s.external ? "Buka aplikasi" : "Lihat layanan"}
                     {s.external ? <ArrowExternal /> : <ArrowRight />}
                   </a>
                 </div>
@@ -436,9 +606,10 @@ const LandingPage: React.FC = () => {
 
       {/* FOOTER */}
       <footer className="bg-navy-deep text-white pt-[52px] pb-6">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 gap-10 px-[clamp(16px,4vw,64px)] sm:grid-cols-2 lg:grid-cols-[1.6fr_1.2fr_0.8fr] lg:pl-[clamp(16px,9vw,120px)]">
+        <div className="site-container grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.9fr_0.8fr]">
           <div>
-            <div className="flex items-center gap-3.5 mb-[26px] font-display text-[17px] font-semibold leading-[1.4]">
+            <h5 className="text-xl font-semibold mb-5">Kontak</h5>
+            <div className="flex items-center gap-3.5 mb-5 font-display text-[17px] font-semibold leading-[1.4]">
               <div className="w-11 h-11 flex-none rounded-full overflow-hidden grid place-items-center">
                 <img src={logo} alt="Logo KKP" className="w-full h-full object-contain" />
               </div>
@@ -457,13 +628,12 @@ const LandingPage: React.FC = () => {
           </div>
 
           <div>
-            <h5 className="text-xl font-semibold mb-5">Media Sosial</h5>
-            <ul className="list-none m-0 p-0 grid grid-cols-2 gap-x-4 gap-y-5">
-              {SOCIALS.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} className="flex gap-3 items-center text-sm leading-[1.5] hover:underline">
-                    <SocialIcon name={s.icon} />
-                    <span>{s.label}<br />{s.handle}</span>
+            <h5 className="text-xl font-semibold mb-5">Tautan</h5>
+            <ul className="list-none m-0 p-0 grid gap-[18px] text-[15px]">
+              {INFO_LINKS.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} className="hover:underline">
+                    {l.label}
                   </a>
                 </li>
               ))}
@@ -471,12 +641,18 @@ const LandingPage: React.FC = () => {
           </div>
 
           <div>
-            <h5 className="text-xl font-semibold mb-5">Informasi</h5>
-            <ul className="list-none m-0 p-0 grid gap-[18px] text-[15px]">
-              {INFO_LINKS.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href} className="hover:underline">
-                    {l.label}
+            <h5 className="text-xl font-semibold mb-5">Media Sosial</h5>
+            <ul className="list-none m-0 p-0 flex items-center gap-5">
+              {SOCIALS.map((s) => (
+                <li key={s.icon}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.icon}
+                    className="inline-flex items-center hover:opacity-80 transition-opacity"
+                  >
+                    <SocialIcon name={s.icon} />
                   </a>
                 </li>
               ))}
